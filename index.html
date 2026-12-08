@@ -136,7 +136,7 @@ footer {text-align:center;color:var(--muted);font-size:12px;padding:20px}
   .controls {grid-template-columns:1fr}
   .current-grid {grid-template-columns:repeat(2,1fr)}
   .days {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .day:last-child {grid-column:span 2}
+  .day-link:last-child {grid-column:span 2}
   h1 {font-size:23px}
   .chart-wrap {height:220px}
   .daily-chart-wrap {height:200px}
@@ -338,7 +338,8 @@ function fmt(value, suffix="", decimals=0) {
 }
 
 function dateLabel(value, options={weekday:"short",day:"numeric"}) {
-  return new Date(value).toLocaleDateString("en-GB",options);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
+  return date.toLocaleDateString("en-GB",options);
 }
 
 function timeLabel(value) {
@@ -630,7 +631,7 @@ $("model").addEventListener("change",loadForecast);
 $("refresh").addEventListener("click",loadForecast);
 
 const initialParams = new URLSearchParams(window.location.search);
-if (locations[initialParams.get("location")]) $("location").value = initialParams.get("location");
+if (Object.hasOwn(locations,initialParams.get("location"))) $("location").value = initialParams.get("location");
 if ([...$("model").options].some(option => option.value === initialParams.get("model"))) {
   $("model").value = initialParams.get("model");
 }
