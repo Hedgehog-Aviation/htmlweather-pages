@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#101a22">
 <title>PeakWeather | Peak District Forecasts</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root {
   --bg:#101a22;
@@ -125,6 +127,29 @@ footer {text-align:center;color:var(--muted);font-size:12px;padding:20px}
   h1 {font-size:23px}
   .chart-wrap {height:220px}
 }
+#radar-map {
+  height: 420px;
+  width: 100%;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.radar-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.radar-controls button {
+  padding: 8px 13px;
+}
+
+@media(max-width:700px) {
+  #radar-map {
+    height: 330px;
+  }
+}
 </style>
 </head>
 <body>
@@ -179,7 +204,24 @@ footer {text-align:center;color:var(--muted);font-size:12px;padding:20px}
       <div class="loading">Waiting for forecast…</div>
     </div>
   </section>
+<section class="panel">
+  <div class="heading">
+    <h2>Live weather radar</h2>
+    <span class="muted small">RainViewer</span>
+  </div>
 
+  <div id="radar-map"></div>
+
+  <div class="radar-controls">
+    <button id="radar-play">▶ Play</button>
+    <button id="radar-refresh">↻ Refresh radar</button>
+    <span id="radar-time" class="muted small">Loading radar…</span>
+  </div>
+
+  <div class="chart-note">
+    Live precipitation radar for the Peak District.
+  </div>
+</section>
   <section class="panel">
     <div class="heading">
       <h2>Temperature</h2>
