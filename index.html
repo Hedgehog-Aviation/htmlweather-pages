@@ -407,6 +407,7 @@ async function loadForecast() {
       "precipitation_probability_max",
       "precipitation_sum",
       "wind_speed_10m_max",
+      "wind_direction_10m_dominant",
       "wind_gusts_10m_max"
     ].join(","),
     forecast_days:"7",
@@ -419,6 +420,7 @@ async function loadForecast() {
 
   try {
     let data;
+    let modelLabel;
     if (model === "aggregated") {
       const results = await Promise.allSettled(modelOptions.map(async option => {
         const modelParams = new URLSearchParams(params);
@@ -435,7 +437,7 @@ async function loadForecast() {
         throw new Error(`At least two models are needed for aggregation. ${failures.join("; ")}`);
       }
       data = aggregateForecasts(available.map(result => result.forecast));
-      currentModelLabel = `Aggregated · ${available.map(result => result.label).join(", ")}`;
+      modelLabel = `Aggregated · ${available.map(result => result.label).join(", ")}`;
     } else {
       const response = await fetch("https://api.open-meteo.com/v1/forecast?" + params);
       if (!response.ok) {
@@ -445,10 +447,11 @@ async function loadForecast() {
 
       data = await response.json();
       if (!data.hourly || !data.daily) throw new Error("The forecast response was incomplete.");
-      currentModelLabel = $("model").selectedOptions[0].text;
+      modelLabel = $("model").selectedOptions[0].text;
     }
 
     if (request !== forecastRequest) return;
+    currentModelLabel = modelLabel;
     currentForecast = data;
     renderForecast(data);
     $("updated").textContent =
@@ -480,7 +483,7 @@ function aggregateForecasts(forecasts) {
           values.forEach(value => counts.set(value,(counts.get(value) || 0) + 1));
           return [...counts].sort((a,b) => b[1] - a[1])[0][0];
         }
-        if (key === "wind_direction_10m") {
+        if (key.startsWith("wind_direction_10m")) {
           const radians = values.map(value => value * Math.PI / 180);
           const sine = radians.reduce((sum,value) => sum + Math.sin(value),0);
           const cosine = radians.reduce((sum,value) => sum + Math.cos(value),0);
@@ -590,7 +593,7 @@ function renderDailyForecast(data) {
   $("daily-temps").textContent = `${fmt(daily.temperature_2m_max[dayIndex],"°")} / ${fmt(daily.temperature_2m_min[dayIndex],"°")}`;
   $("daily-probability").textContent = fmt(daily.precipitation_probability_max?.[dayIndex],"%");
   $("daily-rain").textContent = fmt(daily.precipitation_sum[dayIndex]," mm",1);
-  $("daily-wind").textContent = formatWind(daily.wind_speed_10m_max[dayIndex]);
+  $("daily-wind").textContent = formatWind(daily.wind_speed_10m_max[dayIndex],daily.wind_direction_10m_dominant?.[dayIndex]);
   const overviewParams = new URLSearchParams({
     location:$("location").value,
     model:$("model").value,
